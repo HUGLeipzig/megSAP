@@ -148,19 +148,19 @@ Every difference between our branch `hug/<release>` and upstream
 
 ## Backlog (planned, not yet in the fork)
 
-Patches currently applied outside this repo (bind-mounted over the originals in the GSvar PoC,
-see gsvar_poc_tools `megsap_updated/`) or proposed. Get an ID when they are implemented here.
+Planned or proposed megSAP changes. They get an ID when they are implemented here.
 
 | Topic | Where (ref. release) | Jira | Upstream? | Notes |
 |-------|----------------------|------|-----------|-------|
-| `bam_to_cram.php`: write CRAM + CRAI to local tmp, then copy to output folder | `src/Tools/bam_to_cram.php` (2025_10) | BI-5278, BI-5276 | candidate | buffered CIFS write errors only show at close (`samtools view: error closing <cram>: -1`) and leave a truncated CRAM |
-| PRS also for our panel processing system | `src/Pipelines/analyze.php` ~L843 (2025_10): `if ($is_wgs \|\| ...)` | – | local-only (better: a processing-system/settings switch → candidate) | currently a bind-mounted patch |
-| `db_converter_omim.php` rewrite: avoid ~4 container starts per entry (~20k starts) | `src/Install/db_converter_omim.php` | – | candidate | copy in gsvar_poc_tools `megsap_updated/src/Install/` |
-| HGMD CNV converter: same per-gene container pattern as OMIM, plus a bug | `src/Install/db_converter_hgmd_cnvs.php` | – | candidate | see gsvar_poc_tools SETUP_OPTIMIZATION.md |
-| `download_dbs.sh`: mito `>>` duplicates content on re-run; parallel/resumable downloads; gnomAD per chromosome; CADD InDel faidx cache | `data/download_dbs.sh` ~L138 | – | candidate | |
+| `bam_to_cram.php`: write CRAM + CRAI to local tmp, then copy to output folder | `src/Tools/bam_to_cram.php` | BI-5278, BI-5276 | candidate | buffered CIFS write errors only show at close (`samtools view: error closing <cram>: -1`) and leave a truncated CRAM |
+| PRS also for our panel processing system | `src/Pipelines/analyze.php@2026_06 L828`: `if ($is_wgs)` | – | local-only (better: a processing-system/settings switch → candidate) | which `name_short`? Caveat: score SNPs outside the panel target (<10x) are imputed from population AF |
+| HGMD CNV converter speed-up: batch GenesToApproved/GenesToBed like HUG-006 | `src/Install/db_converter_hgmd_cnvs.php` | – | candidate | |
+| `download_dbs.sh` speed-ups: parallel/resumable downloads, gnomAD per chromosome | `data/download_dbs.sh` | – | candidate | only if the plain script is too slow in the setup workflow |
+| `vcf2gsvar.php`: URL-decode custom columns (`vcf_decode_url_string()`) | `src/Tools/vcf2gsvar.php` | BI-5266 | candidate | would let custom annotations keep spaces; not required |
 | NGSD export: `-threads`, `make -j3`, piped sort + `bgzip -@`, weekly cron in container | ngs-bits/NGSD export Makefile | – | candidate | may belong to ngs-bits, not megSAP |
-| Custom annotation columns | `settings.ini` `custom_columns` (no code change expected) | BI-5266 | – | config only |
-| Temp folder cleanup | – | BI-5188 | – | probably outside megSAP (cron) |
+
+Not megSAP code (handled in gsvar-stack-ops / elsewhere): custom annotation columns (BI-5266, built by
+gsvar_custom_annotations, configured via `settings.ini` `custom_columns`), temp folder cleanup (BI-5188).
 
 Not megSAP: running megSAP through `apptainer exec … megSAP_container.sif php …` is patched
 in GSvarServer (ngs-bits branch `local/2025_12-gsvar`, `megsap_php_command`).
