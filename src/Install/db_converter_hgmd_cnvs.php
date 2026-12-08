@@ -31,7 +31,7 @@ function gene2coords($gene)
 			$max_size_i = -1;
 			for($i=0; $i<count($stdout); ++$i)
 			{
-				list($chr, $start, $end) =  explode("\t", $stdout[0]);
+				list($chr, $start, $end) =  explode("\t", $stdout[$i]); //HUG-002: was $stdout[0], i.e. the first range always won
 				$size = $end-$start;
 				if ($size>$max_size)
 				{

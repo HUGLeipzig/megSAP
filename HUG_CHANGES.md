@@ -40,6 +40,22 @@ Every difference between our branch `hug/<release>` and upstream
 - Tested: `src/HUG/check_changes.sh` on hug/2026_06.
 - Re-apply notes: copy the files; append the `#HUG-001` block at the end of `.gitignore`.
 
+### HUG-002 HGMD CNV converter: select the largest range correctly
+
+- Status: active
+- Upstream: candidate
+- Type: fix
+- Jira: –
+- Since: hug/2026_06, 2026-12-08
+- Files:
+  - `src/Install/db_converter_hgmd_cnvs.php`
+- Why: for genes with several genomic ranges, the "select largest range" loop read `$stdout[0]`
+  in every iteration, so the first range always won (bug also in upstream master as of 2026-12-08).
+- What: reads `$stdout[$i]`. One-line change.
+- Tested: not run (licensed HGMD data needed); code review only.
+- Re-apply notes: `gene2coords()` loop, `db_converter_hgmd_cnvs.php@2026_06 L34`. Drop if upstream fixes it.
+  The speed-up (batching GenesToApproved/GenesToBed like HUG-006) is not done.
+
 <!-- Template – copy below the last entry and fill in:
 
 ### HUG-NNN <Short title>
