@@ -231,3 +231,6 @@ Clair3-v1.0.10
 /test/data_chrx/dragen
 /test/data_longread/methylartist/*.png
 /test/data_longread/23014LRa023_01_epigen.tsv
+
+#HUG-001: local environment notes for Claude Code, must not be committed
+/CLAUDE.local.md

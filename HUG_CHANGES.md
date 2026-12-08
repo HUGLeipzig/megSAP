@@ -1,0 +1,83 @@
+# HUG Leipzig changes to megSAP
+
+Every difference between our branch `hug/<release>` and upstream
+`imgag/megSAP` `<release>_with_fixes` is listed here. Conventions: see [CLAUDE.md](CLAUDE.md).
+
+- IDs `HUG-NNN` are assigned in order and **never reused**, even after an entry is dropped.
+- Edits in upstream files carry an inline marker `//HUG-NNN: <reason>` (or `#HUG-NNN:`).
+- `src/HUG/check_changes.sh` compares this file to the actual diff against upstream.
+- `Files:` lists every file the change adds or modifies, one per line as `` - `path` ``
+  (the check script reads these lines).
+
+**Status values:** `active` (in our branch) · `upstreamed` (upstream has it, patch dropped) ·
+`dropped` (no longer needed). **Upstream values:** `local-only` (HUG-specific) ·
+`candidate` (should go upstream) · `proposed <link>` · `merged <tag/commit>`.
+
+## Release ports
+
+| HUG branch    | Upstream base                    | Created    | Notes                    |
+|---------------|----------------------------------|------------|--------------------------|
+| `hug/2026_06` | `2026_06_with_fixes` @ `7aa60836` | 2026-12-08 | first HUG branch; production still on 2025_10 |
+
+## Active changes
+
+### HUG-001 Fork infrastructure: conventions and change log
+
+- Status: active
+- Upstream: local-only
+- Type: docs/infra
+- Jira: –
+- Since: hug/2026_06, 2026-12-08
+- Files:
+  - `CLAUDE.md`
+  - `HUG_CHANGES.md`
+  - `src/HUG/check_changes.sh`
+  - `.gitignore`
+- Why: we need shared conventions for the fork and a complete record of what we change vs upstream.
+- What: adds the conventions (`CLAUDE.md`), this change log, the consistency check
+  `src/HUG/check_changes.sh`, and a `.gitignore` entry for `CLAUDE.local.md`
+  (local environment notes that must not reach GitHub).
+- Tested: `src/HUG/check_changes.sh` on hug/2026_06.
+- Re-apply notes: copy the files; append the `#HUG-001` block at the end of `.gitignore`.
+
+<!-- Template – copy below the last entry and fill in:
+
+### HUG-NNN <Short title>
+
+- Status: active
+- Upstream: local-only | candidate | proposed <link> | merged <tag>
+- Type: fix | feature | config | performance | docs/infra
+- Jira: BI-NNNN
+- Since: hug/<release>, YYYY-MM-DD
+- Files:
+  - `src/...`
+- Why: problem in our environment (symptom, error message).
+- What: what the change does, and how it behaves differently from upstream.
+- Tested: tool test / pipeline test / real samples (which).
+- Re-apply notes: what to check when porting to the next release
+  (upstream function names, line refs with release, e.g. `analyze.php@2026_06 ~L843`).
+-->
+
+## Backlog (planned, not yet in the fork)
+
+Patches currently applied outside this repo (bind-mounted over the originals in the GSvar PoC,
+see gsvar_poc_tools `megsap_updated/`) or proposed. Get an ID when they are implemented here.
+
+| Topic | Where (ref. release) | Jira | Upstream? | Notes |
+|-------|----------------------|------|-----------|-------|
+| `bam_to_cram.php`: write CRAM + CRAI to local tmp, then copy to output folder | `src/Tools/bam_to_cram.php` (2025_10) | BI-5278, BI-5276 | candidate | buffered CIFS write errors only show at close (`samtools view: error closing <cram>: -1`) and leave a truncated CRAM |
+| PRS also for our panel processing system | `src/Pipelines/analyze.php` ~L843 (2025_10): `if ($is_wgs \|\| ...)` | – | local-only (better: a processing-system/settings switch → candidate) | currently a bind-mounted patch |
+| `db_converter_omim.php` rewrite: avoid ~4 container starts per entry (~20k starts) | `src/Install/db_converter_omim.php` | – | candidate | copy in gsvar_poc_tools `megsap_updated/src/Install/` |
+| HGMD CNV converter: same per-gene container pattern as OMIM, plus a bug | `src/Install/db_converter_hgmd_cnvs.php` | – | candidate | see gsvar_poc_tools SETUP_OPTIMIZATION.md |
+| `download_dbs.sh`: mito `>>` duplicates content on re-run; parallel/resumable downloads; gnomAD per chromosome; CADD InDel faidx cache | `data/download_dbs.sh` ~L138 | – | candidate | |
+| NGSD export: `-threads`, `make -j3`, piped sort + `bgzip -@`, weekly cron in container | ngs-bits/NGSD export Makefile | – | candidate | may belong to ngs-bits, not megSAP |
+| Custom annotation columns | `settings.ini` `custom_columns` (no code change expected) | BI-5266 | – | config only |
+| Temp folder cleanup | – | BI-5188 | – | probably outside megSAP (cron) |
+
+Not megSAP: running megSAP through `apptainer exec … megSAP_container.sif php …` is patched
+in GSvarServer (ngs-bits branch `local/2025_12-gsvar`, `megsap_php_command`).
+
+## Retired changes
+
+None yet. Move entries here (keeping their ID) when they become `upstreamed` or `dropped`,
+with the release in which this happened.
