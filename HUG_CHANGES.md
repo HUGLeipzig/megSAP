@@ -104,6 +104,30 @@ Every difference between our branch `hug/<release>` and upstream
 - Tested: code review only; first full run in the gsvar-stack-ops setup workflow.
 - Re-apply notes: one line, `db_converter_cadd.php@2026_06 L59`.
 
+### HUG-006 OMIM converter: one ngs-bits call for all genes
+
+- Status: active
+- Upstream: candidate (after the equivalence check)
+- Type: performance
+- Jira: –
+- Since: hug/2026_06, 2026-12-08
+- Files:
+  - `src/Install/db_converter_omim.php`
+- Why: the converter started 4 ngs-bits containers per OMIM entry (~20k container starts); very slow on our cluster.
+- What: parses `genemap2.txt` first, then calls `GenesToApproved` and `GenesToBed` once for all genes;
+  `BedExtend -n 5000 | BedMerge` per gene is done in PHP (`extend_and_merge()`). Progress goes to STDERR.
+  Written in the GSvar PoC (gsvar_poc_tools `megsap_updated/`).
+  Expected to give identical output, including the `##` skip statistics (the original also counts genes without
+  regions on the OMIM chromosome as "not convertable", because `exec2()` runs with `pipefail` and `egrep` exits 1).
+  Checked against the ngs-bits source (commit 65753fda, the 2026_06 container): `GenesToApproved` prints one line per input
+  line in input order and exits 0 on unknown genes; `GenesToBed` only warns on unknown genes (exit 0), prints one line per
+  transcript with the approved symbol as name, sorted by position; `BedExtend` clamps start at 0 and chrM end at 16569;
+  `BedMerge` merges overlapping and back-to-back regions. `extend_and_merge()` does the same.
+- Tested: **NOT yet run.** Before deploying: run original and new converter on the same `genemap2.txt` + NGSD and diff the
+  complete output (`verify_omim` target in gsvar-stack-ops).
+- Re-apply notes: whole-file rewrite; the original was byte-identical from 2025_10 to master (2026-12-08). If upstream changes
+  the file, re-do the change on top of it instead of resolving conflicts line by line.
+
 <!-- Template – copy below the last entry and fill in:
 
 ### HUG-NNN <Short title>
