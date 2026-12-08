@@ -56,7 +56,7 @@ while(!feof($in_fp))
 		$pos -= 1;
 
 		// get previous base
-		$prev_base = get_ref_seq($build, $chr, $pos, $pos, 100000, false);
+		$prev_base = get_ref_seq($build, $chr, $pos, $pos, 10000000, false); //HUG-005: cache 10Mb instead of 100kb => ~300 instead of ~15k samtools container starts, same output
 
 		// remove last base and add base in front:
 		$ref = $prev_base.substr($ref, 0, -1);

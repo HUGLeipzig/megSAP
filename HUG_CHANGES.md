@@ -89,6 +89,21 @@ Every difference between our branch `hug/<release>` and upstream
 - Tested: hemoglobin awk reproduced and fixed on a mock cDNA FASTA (original: malformed, fixed: `>header` + one sequence line).
 - Re-apply notes: marked with `#HUG-004` (`download_dbs.sh@2026_06 ~L223, ~L228`). Rebuild `human_hemoglobin_tx.fa` and the kraken2 DB after the fix.
 
+### HUG-005 CADD converter: larger reference sequence cache
+
+- Status: active
+- Upstream: candidate
+- Type: performance
+- Jira: –
+- Since: hug/2026_06, 2026-12-08
+- Files:
+  - `src/Install/db_converter_cadd.php`
+- Why: InDel normalization fetched the previous base with a 100 kb cache, i.e. ~15k `samtools faidx`
+  container starts for the CADD InDel file.
+- What: cache size 10 Mb instead of 100 kb (~300 container starts). Output unchanged (`get_ref_seq()` only serves from cache).
+- Tested: code review only; first full run in the gsvar-stack-ops setup workflow.
+- Re-apply notes: one line, `db_converter_cadd.php@2026_06 L59`.
+
 <!-- Template – copy below the last entry and fill in:
 
 ### HUG-NNN <Short title>
