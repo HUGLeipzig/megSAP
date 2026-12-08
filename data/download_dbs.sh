@@ -222,12 +222,14 @@ wget -O - https://www.proteinatlas.org/download/tsv/rna_tissue_consensus.tsv.zip
 cd $dbs
 mkdir -p gene_annotations
 cd gene_annotations
-wget -O - 'http://ftp.ensembl.org/pub/release-107/gtf/homo_sapiens/Homo_sapiens.GRCh38.107.gtf.gz' | gzip -cd | awk '{ if ($$1 !~ /^#/) { print "chr"$0 } else { print $0 } }' > GRCh38.gtf
+#HUG-004: $1 instead of $$1 ($$1 is $($1) in awk; only correct by coincidence)
+wget -O - 'http://ftp.ensembl.org/pub/release-107/gtf/homo_sapiens/Homo_sapiens.GRCh38.107.gtf.gz' | gzip -cd | awk '{ if ($1 !~ /^#/) { print "chr"$0 } else { print $0 } }' > GRCh38.gtf
 
 #create hemoglobin FASTA file
+#HUG-004: $1/$i instead of $$1/$$i ($$1 is $($1) in awk; printed whole records, i.e. malformed FASTA for kraken2)
 cd $misc
 wget -O - 'https://ftp.ensembl.org/pub/release-109/fasta/homo_sapiens/cdna/Homo_sapiens.GRCh38.cdna.all.fa.gz' | zcat | \
-	awk -v RS=">" -v FS="\n" '$$1 ~ / gene_symbol:(HBA1|HBA2|HBB) / { print ">"$$1; {for (i=2; i<=NF; i++) printf("%s", $$i)}; printf("\n") }' | \
+	awk -v RS=">" -v FS="\n" '$1 ~ / gene_symbol:(HBA1|HBA2|HBB) / { print ">"$1; {for (i=2; i<=NF; i++) printf("%s", $i)}; printf("\n") }' | \
 	sed '/^>/s/ /|kraken:taxid|9606 /' \
 	> human_hemoglobin_tx.fa
 

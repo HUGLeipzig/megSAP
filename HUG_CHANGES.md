@@ -72,6 +72,23 @@ Every difference between our branch `hug/<release>` and upstream
 - Tested: `bash -n` only; first full run in the gsvar-stack-ops setup workflow.
 - Re-apply notes: marked with `#HUG-003` (NCG block, gnomAD mito block; `download_dbs.sh@2026_06 ~L94, ~L152`).
 
+### HUG-004 download_dbs.sh: fix `$$` in awk (Ensembl GTF, hemoglobin FASTA)
+
+- Status: active
+- Upstream: candidate
+- Type: fix
+- Jira: –
+- Since: hug/2026_06, 2026-12-08
+- Files:
+  - `data/download_dbs.sh`
+- Why: two single-quoted awk programs use `$$1`/`$$i` (Makefile escaping), which awk reads as `$($1)`.
+  The hemoglobin FASTA (`data/misc/human_hemoglobin_tx.fa`, input for kraken2 via `db_download.php -dbs kraken2`)
+  had whole records as header lines plus duplicated sequence, i.e. it was malformed. The Ensembl 107 GTF
+  `chr` prefix was only correct by coincidence. Still present in upstream master as of 2026-12-08.
+- What: `$1`/`$i` instead of `$$1`/`$$i` in both awk programs.
+- Tested: hemoglobin awk reproduced and fixed on a mock cDNA FASTA (original: malformed, fixed: `>header` + one sequence line).
+- Re-apply notes: marked with `#HUG-004` (`download_dbs.sh@2026_06 ~L223, ~L228`). Rebuild `human_hemoglobin_tx.fa` and the kraken2 DB after the fix.
+
 <!-- Template – copy below the last entry and fill in:
 
 ### HUG-NNN <Short title>
