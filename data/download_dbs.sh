@@ -91,7 +91,8 @@ singularity exec $ngsbits BedSort -in dosage_sensitive_disease_genes_GRCh38.bed 
 cd $dbs
 mkdir -p NCG7.2
 cd NCG7.2
-curl 'http://network-cancer-genes.org/download.php' --silent -X POST --data-raw 'downloadcancergenes=Download' | sed -e "1s/^/#/" > ncg.tsv
+#HUG-003: --fail, so that an HTTP error aborts (pipefail) instead of being written into ncg.tsv
+curl --fail 'http://network-cancer-genes.org/download.php' --silent -X POST --data-raw 'downloadcancergenes=Download' | sed -e "1s/^/#/" > ncg.tsv
 php $src/Install/db_converter_ncg.php -in ncg.tsv -prefix NCG7.2 -outfolder "."
 
 #Install REPEATMASKER - http://www.repeatmasker.org/species/hg.html
@@ -149,8 +150,9 @@ wget -O - https://storage.googleapis.com/gcp-public-data--gnomad/release/4.1/vcf
 wget -O - https://storage.googleapis.com/gcp-public-data--gnomad/release/4.1/vcf/genomes/gnomad.genomes.v4.1.sites.chrY.vcf.bgz | gunzip | singularity exec -B $genome_dir $ngsbits VcfLeftNormalize -stream -ref $genome | singularity exec $ngsbits VcfStreamSort | php $src/Install/db_converter_gnomad.php >> gnomAD_genome_v4.1_GRCh38.vcf
 singularity exec $htslib bgzip gnomAD_genome_v4.1_GRCh38.vcf
 singularity exec $htslib tabix -C -m 9 -p vcf gnomAD_genome_v4.1_GRCh38.vcf.gz
-wget -O - https://storage.googleapis.com/gcp-public-data--gnomad/release/3.1/vcf/genomes/gnomad.genomes.v3.1.sites.chrM.vcf.bgz | gunzip | singularity exec -B $genome_dir $ngsbits VcfLeftNormalize -stream -ref $genome | singularity exec $ngsbits VcfStreamSort >> gnomAD_genome_v3.1.mito_GRCh38.vcf
-singularity exec $htslib bgzip gnomAD_genome_v3.1.mito_GRCh38.vcf
+#HUG-003: ">" instead of ">>" and "bgzip -f", so that a re-run does not duplicate variants or fail
+wget -O - https://storage.googleapis.com/gcp-public-data--gnomad/release/3.1/vcf/genomes/gnomad.genomes.v3.1.sites.chrM.vcf.bgz | gunzip | singularity exec -B $genome_dir $ngsbits VcfLeftNormalize -stream -ref $genome | singularity exec $ngsbits VcfStreamSort > gnomAD_genome_v3.1.mito_GRCh38.vcf
+singularity exec $htslib bgzip -f gnomAD_genome_v3.1.mito_GRCh38.vcf
 singularity exec $htslib tabix -C -m 9 -p vcf gnomAD_genome_v3.1.mito_GRCh38.vcf.gz
 
 #Install phyloP

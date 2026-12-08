@@ -56,6 +56,22 @@ Every difference between our branch `hug/<release>` and upstream
 - Re-apply notes: `gene2coords()` loop, `db_converter_hgmd_cnvs.php@2026_06 L34`. Drop if upstream fixes it.
   The speed-up (batching GenesToApproved/GenesToBed like HUG-006) is not done.
 
+### HUG-003 download_dbs.sh: safe re-runs (gnomAD mito, NCG)
+
+- Status: active
+- Upstream: candidate
+- Type: fix
+- Jira: –
+- Since: hug/2026_06, 2026-12-08
+- Files:
+  - `data/download_dbs.sh`
+- Why: re-running the script after a failure appended the gnomAD mito VCF a second time (`>>`,
+  duplicated variants) and `bgzip` failed on the existing `.gz`. An HTTP error of the NCG download
+  was silently written into `ncg.tsv`.
+- What: mito VCF written with `>` and compressed with `bgzip -f`; NCG `curl --fail` (aborts via pipefail).
+- Tested: `bash -n` only; first full run in the gsvar-stack-ops setup workflow.
+- Re-apply notes: marked with `#HUG-003` (NCG block, gnomAD mito block; `download_dbs.sh@2026_06 ~L94, ~L152`).
+
 <!-- Template – copy below the last entry and fill in:
 
 ### HUG-NNN <Short title>
