@@ -176,6 +176,7 @@ Planned or proposed megSAP changes. They get an ID when they are implemented her
 | PRS also for our panel processing system | `src/Pipelines/analyze.php@2026_06 L828`: `if ($is_wgs)` | – | local-only (better: a processing-system/settings switch → candidate) | which `name_short`? Caveat: score SNPs outside the panel target (<10x) are imputed from population AF |
 | HGMD CNV converter speed-up: batch GenesToApproved/GenesToBed like HUG-006 | `src/Install/db_converter_hgmd_cnvs.php` | – | candidate | |
 | `download_dbs.sh` speed-ups: parallel/resumable downloads, gnomAD per chromosome | `data/download_dbs.sh` | – | candidate | only if the plain script is too slow in the setup workflow |
+| ngs-bits settings file with NGSD/GenLab credentials is written to `<data_folder>/tools/ngsbits_settings.ini` (container mode) and `chmod 777`ed | `src/Common/functions.php@2026_06 ~L779-826` (`execApptainer`) | – | candidate (raise as upstream issue first) | on our CIFS shares chmod has no effect (mode comes from the mount options), so a code change alone would not help us; secure via mount options / share ACLs |
 | `vcf2gsvar.php`: URL-decode custom columns (`vcf_decode_url_string()`) | `src/Tools/vcf2gsvar.php` | BI-5266 | candidate | would let custom annotations keep spaces; not required |
 | NGSD export: `-threads`, `make -j3`, piped sort + `bgzip -@`, weekly cron in container | ngs-bits/NGSD export Makefile | – | candidate | may belong to ngs-bits, not megSAP |
 
