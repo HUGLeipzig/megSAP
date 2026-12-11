@@ -148,6 +148,29 @@ Every difference between our branch `hug/<release>` and upstream
   and update versions/file names (they must match what `data_setup.php` and `an_vcf.php` expect, e.g.
   `HGMD_PRO_2026_1_fixed.vcf.gz`, `cmc_export_v103.vcf.gz`).
 
+### HUG-008 bam_to_cram.php: write CRAM in the temp folder, then copy it to the output folder
+
+- Status: active
+- Upstream: candidate
+- Type: fix
+- Jira: BI-5278, BI-5276
+- Since: hug/2026_06, 2026-12-11
+- Files:
+  - `src/Tools/bam_to_cram.php`
+- Why: `samtools view` wrote the CRAM directly to the output folder on the results share and `samtools index`
+  read it back from there. On WGS this failed (`samtools view: error closing <cram>: -1`, truncated CRAM) and
+  made the share unavailable for all machines (BI-5276). An unthrottled rsync from the node SSD failed in the
+  same way; `rsync --bwlimit=50m` worked (cause: RAM/swap of the storage server full under load).
+- What: the CRAM and CRAI are written to a megSAP temp file (`$parser->tempFile()`, i.e.
+  `sys_get_temp_dir()/megSAP_user_<user>/`, the same folder where `mapping.php`/`mapping_minimap.php`/
+  `analyze_longread.php` keep the input BAM). Then existing target CRAM/CRAI are removed and both files are
+  copied with `rsync` (hidden temp file + rename, so a failed copy leaves no truncated CRAM), followed by a size check.
+  Indexing no longer reads from the share. No bandwidth limit for now; if copies still fail, add
+  `--bwlimit` (e.g. via a setting). Temp space needed: CRAM size in addition to the BAM.
+- Tested: code review only (no PHP on the dev machine); to be tested with a WGS sample in the PoC.
+- Re-apply notes: two marked blocks in `bam_to_cram.php@2026_06` (before the `samtools view` call and after
+  `samtools index`), the samtools lines themselves are unchanged.
+
 <!-- Template – copy below the last entry and fill in:
 
 ### HUG-NNN <Short title>
@@ -172,7 +195,6 @@ Planned or proposed megSAP changes. They get an ID when they are implemented her
 
 | Topic | Where (ref. release) | Jira | Upstream? | Notes |
 |-------|----------------------|------|-----------|-------|
-| `bam_to_cram.php`: write CRAM + CRAI to local tmp, then copy to output folder | `src/Tools/bam_to_cram.php` | BI-5278, BI-5276 | candidate | buffered CIFS write errors only show at close (`samtools view: error closing <cram>: -1`) and leave a truncated CRAM |
 | PRS also for our panel processing system | `src/Pipelines/analyze.php@2026_06 L828`: `if ($is_wgs)` | – | local-only (better: a processing-system/settings switch → candidate) | which `name_short`? Caveat: score SNPs outside the panel target (<10x) are imputed from population AF |
 | HGMD CNV converter speed-up: batch GenesToApproved/GenesToBed like HUG-006 | `src/Install/db_converter_hgmd_cnvs.php` | – | candidate | |
 | `download_dbs.sh` speed-ups: parallel/resumable downloads, gnomAD per chromosome | `data/download_dbs.sh` | – | candidate | only if the plain script is too slow in the setup workflow |
