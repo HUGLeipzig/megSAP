@@ -128,6 +128,26 @@ Every difference between our branch `hug/<release>` and upstream
 - Re-apply notes: whole-file rewrite; the original was byte-identical from 2025_10 to master (2026-12-08). If upstream changes
   the file, re-do the change on top of it instead of resolving conflicts line by line.
 
+### HUG-007 download_dbs_licensed.sh: executable OMIM/HGMD/COSMIC installation
+
+- Status: active
+- Upstream: candidate
+- Type: feature
+- Jira: –
+- Since: hug/2026_06, 2026-12-08
+- Files:
+  - `data/download_dbs_licensed.sh`
+- Why: the licensed DBs are only commented-out sections at the end of `download_dbs.sh`, so the setup
+  workflow (gsvar-stack-ops) would have to copy those commands. With a script in the fork it just calls it.
+- What: new script `./download_dbs_licensed.sh omim|hgmd|cosmic`, run from `data/` like the other download scripts.
+  Same commands, file names and versions as the commented sections (OMIM genemap2.txt, HGMD 2026.1, COSMIC v103);
+  additionally checks that the manually downloaded source files exist and uses `tabix -f` for safe re-runs.
+  `download_dbs.sh` itself is unchanged.
+- Tested: `bash -n` only; first run in the gsvar-stack-ops setup workflow.
+- Re-apply notes: on every release, compare with the commented licensed sections at the end of `download_dbs.sh`
+  and update versions/file names (they must match what `data_setup.php` and `an_vcf.php` expect, e.g.
+  `HGMD_PRO_2026_1_fixed.vcf.gz`, `cmc_export_v103.vcf.gz`).
+
 <!-- Template – copy below the last entry and fill in:
 
 ### HUG-NNN <Short title>
